@@ -11,5 +11,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/WizardShop.unity
     guid: 7c45c2210e5b0f54ea957e04c6214fa0
+  - enabled: 1
+    path: Assets/Scenes/Intro.unity
+    guid: ef55ced64f5e59e4ca903298d69f19f0
+  - enabled: 1
+    path: Assets/Scenes/Outro.unity
+    guid: 8a2ea13c0918a1143aef70f463ed6788
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

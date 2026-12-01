@@ -23,6 +23,9 @@ public class WizardInteraction : MonoBehaviour
     [SerializeField] private float bounceAmount = 0.1f;
     [SerializeField] private float waddleAngle = 8f;
 
+    [Header("Outro")]
+    [SerializeField] private string outroSceneName = "Outro";
+
     public static bool IsAnyMenuOpen { get; private set; }
 
     private PlayerInput input;
@@ -222,8 +225,12 @@ public class WizardInteraction : MonoBehaviour
 
         if (EconomyManager.Instance.TryBuyBoat())
         {
-            Debug.Log("Player purchased the boat!");
-            // TO DO: Play ending anim.
+            if (!Application.CanStreamedLevelBeLoaded(outroSceneName))
+            {
+                Debug.LogError("Outro scene is not in the build list: " + outroSceneName);
+                return;
+            }
+            SceneManager.LoadScene(outroSceneName);   
         }
         else
         {
