@@ -1,8 +1,9 @@
-
 using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class RunManager : MonoBehaviour
@@ -46,6 +47,13 @@ public class RunManager : MonoBehaviour
     [SerializeField] private TMP_Text baitText;
     [SerializeField] private TMP_Text quotaText;
     [SerializeField] private Button endDayButton;
+
+    [Header("Pause Menu")]
+    [SerializeField] private GameObject pauseMenu;
+    [SerializeField] private Button pauseButton;
+    [SerializeField] private Button resumeButton;
+
+    public bool IsPaused { get; private set; }
 
     [Header("Upgrade Menu")]
     [SerializeField] private GameObject upgradeMenuPrefab;
@@ -110,12 +118,33 @@ private GameObject upgradeMenuInstance;
             endDayButton.gameObject.SetActive(false);
         }
 
+        if (pauseButton != null)
+        {
+            pauseButton.onClick.AddListener(TogglePause);
+        }
+
+        if (resumeButton != null)
+        {
+            resumeButton.onClick.AddListener(ResumeGame);
+        }
+
+        if (pauseMenu != null)
+        {
+            pauseMenu.SetActive(false);
+        }
+
         StartDay();
     }
 
     private void Update()
     {
-        if (!IsDayActive)
+        if (Keyboard.current != null &&
+            Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            TogglePause();
+        }
+
+        if (!IsDayActive || IsPaused)
             return;
 
         if (!IsTimerPaused)
@@ -281,7 +310,93 @@ private GameObject upgradeMenuInstance;
         if (endDayButton != null)
             endDayButton.onClick.RemoveListener(EndDayEarly);
 
+        if (pauseButton != null)
+            pauseButton.onClick.RemoveListener(TogglePause);
+
+        if (resumeButton != null)
+            resumeButton.onClick.RemoveListener(ResumeGame);
+
         if (Instance == this)
+        {
+            if (IsPaused)
+            {
+                Time.timeScale = 1f;
+            }
+
             Instance = null;
+        }
+    }
+
+    public void TogglePause()
+    {
+        if (IsPaused)
+        {
+            ResumeGame();
+        }
+        else
+        {
+            PauseGame();
+        }
+    }
+
+    public void PauseGame()
+    {
+        if (!IsDayActive || IsPaused)
+            return;
+
+        IsPaused = true;
+
+        AudioListener.pause = true;
+
+        PauseTimer("PauseMenu");
+
+        Time.timeScale = 0f;
+
+        if (pauseMenu != null)
+        {
+            pauseMenu.SetActive(true);
+        }
+
+        if (pauseButton != null)
+        {
+            pauseButton.gameObject.SetActive(false);
+        }
+
+        UpdateUI();
+    }
+
+    public void ResumeGame()
+    {
+        if (!IsPaused)
+            return;
+
+        IsPaused = false;
+
+        AudioListener.pause = false;
+
+        ResumeTimer("PauseMenu");
+
+        Time.timeScale = 1f;
+
+        if (pauseMenu != null)
+        {
+            pauseMenu.SetActive(false);
+        }
+
+        if (pauseButton != null)
+        {
+            pauseButton.gameObject.SetActive(true);
+        }
+
+        UpdateUI();
+    }
+
+    public void ReturnToMainMenu()
+    {
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
+        IsPaused = false;
+
+        SceneManager.LoadScene("MainMenu");
     }
 }
