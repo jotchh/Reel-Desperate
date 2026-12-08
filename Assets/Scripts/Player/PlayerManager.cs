@@ -27,10 +27,6 @@ public class PlayerManager : MonoBehaviour
     [SerializeField] private float explosionScale = 2.5f;
     [SerializeField] private float scaleDuration = 0.4f;
 
-    [Header("Explosion Sound")]
-    [SerializeField] private AudioClip explosionSound;
-    [SerializeField] private float explosionVolume = 1f;
-
     [Header("Testing")]
     [SerializeField] private bool enableExplosionTest = true;
 
@@ -38,7 +34,6 @@ public class PlayerManager : MonoBehaviour
     private PlayerFishing fishing;
     private PlayerAnimation playerAnimation;
     private Rigidbody2D rb;
-    private AudioSource audioSource;
 
     private PlayerInput input;
     private InputAction testExplosionAction;
@@ -66,15 +61,6 @@ public class PlayerManager : MonoBehaviour
 
         if (spriteRenderer != null)
             originalVisualScale = spriteRenderer.transform.localScale;
-
-        // Set up explosion audio.
-        audioSource = GetComponent<AudioSource>();
-
-        if (audioSource == null)
-            audioSource = gameObject.AddComponent<AudioSource>();
-
-        audioSource.playOnAwake = false;
-        audioSource.spatialBlend = 0f;
 
         // Set up testing input.
         input = new PlayerInput();
@@ -133,12 +119,6 @@ public class PlayerManager : MonoBehaviour
         {
             Debug.LogWarning("Explosion sprites are missing!");
             return;
-        }
-
-        // Play explosion sound.
-        if (explosionSound != null && audioSource != null)
-        {
-            audioSource.PlayOneShot(explosionSound, explosionVolume);
         }
 
         explosionSequence?.Kill();
