@@ -1,8 +1,10 @@
 
 using System;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 public class RunManager : MonoBehaviour
 {
@@ -33,22 +35,22 @@ public class RunManager : MonoBehaviour
     [SerializeField] private GameObject upgradeMenuPrefab;
     [SerializeField] private Transform upgradeMenuParent;
 
-private GameObject upgradeMenuInstance;
+    [Header("Game Over")]
+    [SerializeField] private GameObject gameOverMenu;
+    [SerializeField] private string mainMenuSceneName = "MainMenu";
+    [SerializeField] private float gameOverDelay = 1.5f;
+
+    private bool gameOverTriggered;
+    private GameObject upgradeMenuInstance;
 
     public int CurrentDay =>
-        EconomyManager.Instance != null
-            ? EconomyManager.Instance.CurrentDay
-            : 1;
+        EconomyManager.Instance != null ? EconomyManager.Instance.CurrentDay : 1;
 
     public int RemainingBait { get; private set; }
     public float TimeRemaining { get; private set; }
-
     public RunPhase CurrentPhase { get; private set; }
-
     public bool IsDayActive => CurrentPhase == RunPhase.Day;
 
-    // Player can end the day early if they run out of bait
-    // OR have enough earned money and balance to pay the quota.
     private bool CanEndDayEarly
     {
         get
@@ -92,13 +94,23 @@ private GameObject upgradeMenuInstance;
             endDayButton.gameObject.SetActive(false);
         }
 
+        if (gameOverMenu != null)
+            gameOverMenu.SetActive(false);
+
         StartDay();
     }
 
     private void Update()
     {
-        if (!IsDayActive)
+        if (CurrentPhase != RunPhase.GameOver &&
+            PlayerManager.Instance != null &&
+            PlayerManager.Instance.CurrentState == PlayerState.Dead)
+        {
+            TriggerGameOver();
             return;
+        }
+
+        if (!IsDayActive) return;
 
         TimeRemaining -= Time.deltaTime;
 
@@ -123,11 +135,15 @@ private GameObject upgradeMenuInstance;
             EconomyManager.Instance.HasEscaped)
         {
             CurrentPhase = RunPhase.GameOver;
+
+            if (EconomyManager.Instance.IsGameOver)
+                TriggerGameOver();
+
             return;
         }
 
-        // Reset day state.
         CurrentPhase = RunPhase.Day;
+
         FishingStats stats = PlayerManager.Instance.GetComponent<FishingStats>();
 
         float timerBonus = stats != null ? stats.gameTimerBonus : 0f;
@@ -141,16 +157,12 @@ private GameObject upgradeMenuInstance;
         OnBaitChanged?.Invoke(RemainingBait);
         OnDayStarted?.Invoke(CurrentDay);
 
-        Debug.Log(
-            $"Day {CurrentDay} started! " +
-            $"Quota: ${EconomyManager.Instance.DailyQuota}"
-        );
+        Debug.Log($"Day {CurrentDay} started! Quota: ${EconomyManager.Instance.DailyQuota}");
     }
 
     public void UseBait()
     {
-        if (!IsDayActive || RemainingBait <= 0)
-            return;
+        if (!IsDayActive || RemainingBait <= 0) return;
 
         RemainingBait--;
 
@@ -163,16 +175,14 @@ private GameObject upgradeMenuInstance;
 
     public void EndDayEarly()
     {
-        if (!CanEndDayEarly)
-            return;
+        if (!CanEndDayEarly) return;
 
         EndDay();
     }
 
     private void OpenUpgradeMenu()
     {
-        if (upgradeMenuInstance != null)
-            return;
+        if (upgradeMenuInstance != null) return;
 
         if (upgradeMenuPrefab == null)
         {
@@ -180,13 +190,12 @@ private GameObject upgradeMenuInstance;
             return;
         }
 
-        upgradeMenuInstance = Instantiate(upgradeMenuPrefab);
+        upgradeMenuInstance = Instantiate(upgradeMenuPrefab, upgradeMenuParent);
     }
 
     private void EndDay()
     {
-        if (!IsDayActive)
-            return;
+        if (!IsDayActive) return;
 
         CurrentPhase = RunPhase.DayEnd;
         TimeRemaining = 0f;
@@ -198,24 +207,74 @@ private GameObject upgradeMenuInstance;
 
         if (!quotaMet)
         {
-            CurrentPhase = RunPhase.GameOver;
-            UpdateUI();
+            TriggerGameOver();
             OnDayEnded?.Invoke(false);
             return;
         }
 
-        // Successful day: open the upgrade menu.
         OpenUpgradeMenu();
 
         UpdateUI();
+
         OnDayEnded?.Invoke(true);
     }
 
-    // Call after the player selects an upgrade.
+    private void TriggerGameOver()
+    {
+        if (gameOverTriggered) return;
+
+        gameOverTriggered = true;
+        CurrentPhase = RunPhase.GameOver;
+
+        if (playerFishing != null)
+            playerFishing.EndFishingForDay();
+
+        if (endDayButton != null)
+            endDayButton.gameObject.SetActive(false);
+
+        Debug.Log("GAME OVER! Waiting for explosion...");
+
+        StartCoroutine(ShowGameOverAfterDelay());
+    }
+
+    private IEnumerator ShowGameOverAfterDelay()
+    {
+        yield return new WaitForSeconds(gameOverDelay);
+
+        if (gameOverMenu != null)
+            gameOverMenu.SetActive(true);
+        else
+            Debug.LogWarning("RunManager: Game Over Menu is missing!");
+
+        UpdateUI();
+
+        Debug.Log("Game Over screen displayed!");
+    }
+
+    public void RetryRun()
+    {
+        Time.timeScale = 1f;
+
+        string currentScene = SceneManager.GetActiveScene().name;
+        SceneManager.LoadScene(currentScene);
+    }
+
+    public void ReturnToMainMenu()
+    {
+        Time.timeScale = 1f;
+
+        if (!Application.CanStreamedLevelBeLoaded(mainMenuSceneName))
+        {
+            Debug.LogError("Main Menu scene is not in the build list!");
+            return;
+        }
+
+        SceneManager.LoadScene(mainMenuSceneName);
+    }
+
     public void StartNextDay()
     {
-        if (CurrentPhase != RunPhase.DayEnd)
-            return;
+        if (CurrentPhase != RunPhase.DayEnd) return;
 
         if (upgradeMenuInstance != null)
         {
@@ -250,7 +309,6 @@ private GameObject upgradeMenuInstance;
                 $"QUOTA: ${economy.TodayEarned} / ${economy.DailyQuota}";
         }
 
-        // Show early-end button when quota is met or bait runs out.
         if (endDayButton != null)
             endDayButton.gameObject.SetActive(CanEndDayEarly);
     }
