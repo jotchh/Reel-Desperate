@@ -522,6 +522,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: EndDayBtn
       objectReference: {fileID: 0}
+    - target: {fileID: 4686742210158768432, guid: d4dd6a4503135814aa3219208220acdc, type: 3}
+      propertyPath: audioSource
+      value: 
+      objectReference: {fileID: 156268517}
     - target: {fileID: 8790837924635979070, guid: d4dd6a4503135814aa3219208220acdc, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -13475,7 +13479,6 @@ RectTransform:
   m_Children:
   - {fileID: 61694877}
   - {fileID: 1340430800}
-  - {fileID: 1827672118}
   - {fileID: 1646238732}
   - {fileID: 345995943}
   - {fileID: 1452044803}
@@ -13485,6 +13488,7 @@ RectTransform:
   - {fileID: 1269252652}
   - {fileID: 755434451}
   - {fileID: 951740359}
+  - {fileID: 1827672118}
   - {fileID: 141140495}
   - {fileID: 161584792}
   m_Father: {fileID: 0}
