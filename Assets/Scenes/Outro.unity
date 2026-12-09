@@ -353,9 +353,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CutsceneManager
   director: {fileID: 1007251611}
-  destinationScene: FishingIsland
+  destinationScene: MainMenu
   cutsceneMusic: {fileID: 1362205139}
-  fadeDuration: 4
+  fadeDuration: 1.5
 --- !u!4 &200680258
 Transform:
   m_ObjectHideFlags: 0

@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using UnityEngine.InputSystem;
 using DG.Tweening;
 
 public enum PlayerState
@@ -12,6 +13,7 @@ public enum PlayerState
 [RequireComponent(typeof(PlayerMovement))]
 [RequireComponent(typeof(PlayerFishing))]
 [RequireComponent(typeof(PlayerAnimation))]
+[RequireComponent(typeof(Rigidbody2D))]
 public class PlayerManager : MonoBehaviour
 {
     public static PlayerManager Instance { get; private set; }
@@ -22,6 +24,11 @@ public class PlayerManager : MonoBehaviour
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private Sprite[] explosionFrames;
     [SerializeField] private float frameDuration = 0.08f;
+    [SerializeField] private float explosionScale = 2.5f;
+    [SerializeField] private float scaleDuration = 0.4f;
+
+    [Header("Testing")]
+    [SerializeField] private bool enableExplosionTest = true;
 
     [Header("Explosion Audio")]
     [SerializeField] private AudioSource explosionAudio;
@@ -30,8 +37,13 @@ public class PlayerManager : MonoBehaviour
     private PlayerMovement movement;
     private PlayerFishing fishing;
     private PlayerAnimation playerAnimation;
+    private Rigidbody2D rb;
+
+    private PlayerInput input;
+    private InputAction testExplosionAction;
 
     private Sequence explosionSequence;
+    private Vector3 originalVisualScale;
 
     private void Awake()
     {
@@ -46,9 +58,33 @@ public class PlayerManager : MonoBehaviour
         movement = GetComponent<PlayerMovement>();
         fishing = GetComponent<PlayerFishing>();
         playerAnimation = GetComponent<PlayerAnimation>();
+        rb = GetComponent<Rigidbody2D>();
 
         if (spriteRenderer == null)
-            spriteRenderer = GetComponent<SpriteRenderer>();
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+
+        if (spriteRenderer != null)
+            originalVisualScale = spriteRenderer.transform.localScale;
+
+        // Set up testing input.
+        input = new PlayerInput();
+        testExplosionAction = input.Player.TestExplosion;
+    }
+
+    private void OnEnable()
+    {
+        if (input == null || !enableExplosionTest) return;
+
+        testExplosionAction.performed += OnTestExplosion;
+        input.Player.Enable();
+    }
+
+    private void OnDisable()
+    {
+        if (input == null || !enableExplosionTest) return;
+
+        testExplosionAction.performed -= OnTestExplosion;
+        input.Player.Disable();
     }
 
     public void SetState(PlayerState newState)
@@ -61,6 +97,13 @@ public class PlayerManager : MonoBehaviour
         if (newState != PlayerState.Alive)
         {
             movement.StopMovement();
+
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector2.zero;
+                rb.angularVelocity = 0f;
+                rb.constraints = RigidbodyConstraints2D.FreezeAll;
+            }
         }
 
 
@@ -82,14 +125,21 @@ public class PlayerManager : MonoBehaviour
 
     private void PlayExplosion()
     {
-        if (spriteRenderer == null || explosionFrames == null || explosionFrames.Length == 0)
+        if (spriteRenderer == null ||
+            explosionFrames == null ||
+            explosionFrames.Length == 0)
         {
             Debug.LogWarning("Explosion sprites are missing!");
             return;
         }
 
         explosionSequence?.Kill();
+        spriteRenderer.transform.DOKill();
 
+        // Reset visual scale.
+        spriteRenderer.transform.localScale = originalVisualScale;
+
+        // Play explosion animation.
         explosionSequence = DOTween.Sequence();
 
         foreach (Sprite frame in explosionFrames)
@@ -104,19 +154,38 @@ public class PlayerManager : MonoBehaviour
             explosionSequence.AppendInterval(frameDuration);
         }
 
+        // Grow only the visual child.
+        spriteRenderer.transform
+            .DOScale(originalVisualScale * explosionScale, scaleDuration)
+            .SetEase(Ease.OutBack);
+
         explosionSequence.OnComplete(() =>
         {
             gameObject.SetActive(false);
         });
     }
 
+    private void OnTestExplosion(InputAction.CallbackContext context)
+    {
+        if (CurrentState == PlayerState.Dead)
+            return;
+
+        Debug.Log("TEST: Triggering player explosion!");
+
+        SetState(PlayerState.Dead);
+    }
+
     private void OnDestroy()
     {
         explosionSequence?.Kill();
 
+        if (spriteRenderer != null)
+            spriteRenderer.transform.DOKill();
+
+        if (input != null)
+            input.Dispose();
+
         if (Instance == this)
-        {
             Instance = null;
-        }
     }
 }
