@@ -34,6 +34,10 @@ public class PlayerManager : MonoBehaviour
     [SerializeField] private AudioSource explosionAudio;
     [SerializeField] private AudioClip explosionSound;
 
+    [Header("Movement Settings")]
+    [SerializeField] private RigidbodyConstraints2D aliveConstraints =
+        RigidbodyConstraints2D.FreezeRotation;
+
     private PlayerMovement movement;
     private PlayerFishing fishing;
     private PlayerAnimation playerAnimation;
@@ -73,7 +77,8 @@ public class PlayerManager : MonoBehaviour
 
     private void OnEnable()
     {
-        if (input == null || !enableExplosionTest) return;
+        if (input == null || !enableExplosionTest)
+            return;
 
         testExplosionAction.performed += OnTestExplosion;
         input.Player.Enable();
@@ -81,7 +86,8 @@ public class PlayerManager : MonoBehaviour
 
     private void OnDisable()
     {
-        if (input == null || !enableExplosionTest) return;
+        if (input == null || !enableExplosionTest)
+            return;
 
         testExplosionAction.performed -= OnTestExplosion;
         input.Player.Disable();
@@ -94,8 +100,19 @@ public class PlayerManager : MonoBehaviour
 
         CurrentState = newState;
 
-        if (newState != PlayerState.Alive)
+        if (newState == PlayerState.Alive)
         {
+            // Restore normal movement.
+            if (rb != null)
+            {
+                rb.constraints = aliveConstraints;
+                rb.linearVelocity = Vector2.zero;
+                rb.angularVelocity = 0f;
+            }
+        }
+        else
+        {
+            // Stop movement while fishing or dead.
             movement.StopMovement();
 
             if (rb != null)
@@ -105,7 +122,6 @@ public class PlayerManager : MonoBehaviour
                 rb.constraints = RigidbodyConstraints2D.FreezeAll;
             }
         }
-
 
         if (newState == PlayerState.Dead)
         {
@@ -120,7 +136,6 @@ public class PlayerManager : MonoBehaviour
 
             PlayExplosion();
         }
-
     }
 
     private void PlayExplosion()
