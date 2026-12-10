@@ -40,11 +40,12 @@ public class PlayerFishing : MonoBehaviour
     [Header("Reel Minigame")]
     [SerializeField] private FishingMinigame minigame;
 
-    public event System.Action<FishData> FishCaught;
+    public event System.Action<FishData, FishAppearance> FishCaught;
 
     private PlayerManager playerManager;
     private PlayerAnimation playerAnimation;
     private FishingStats stats;
+    private CatchAnimation catchAnimation;
 
     private PlayerInput input;
     private InputAction interactAction;
@@ -70,6 +71,10 @@ public class PlayerFishing : MonoBehaviour
         playerManager = GetComponent<PlayerManager>();
         playerAnimation = GetComponent<PlayerAnimation>();
         stats = GetComponent<FishingStats>();
+        catchAnimation = GetComponent<CatchAnimation>();
+
+        if (catchAnimation == null)
+            catchAnimation = gameObject.AddComponent<CatchAnimation>();
 
         input = new PlayerInput();
         interactAction = input.Player.Interact;
@@ -288,8 +293,13 @@ public class PlayerFishing : MonoBehaviour
         {
             Debug.Log($"Caught a {fish.fishName}!");
 
+            // Pick the look once so the animation and Inventory agree.
+            FishAppearance appearance = fish.GetRandomAppearance();
+
             // Add fish to Inventory first.
-            FishCaught?.Invoke(fish);
+            FishCaught?.Invoke(fish, appearance);
+
+            PlayCatchAnimation(fish, appearance);
 
             // Then consume bait.
             RunManager.Instance.UseBait();
@@ -300,6 +310,28 @@ public class PlayerFishing : MonoBehaviour
         }
 
         StopFishing();
+    }
+
+    private void PlayCatchAnimation(FishData fish, FishAppearance appearance)
+    {
+        playerAnimation?.PlayCatchCelebration();
+
+        if (catchAnimation == null)
+            return;
+
+        Vector3 waterPosition = transform.position + (Vector3)waterDirection;
+
+        if (groundTilemap != null)
+        {
+            Vector3Int playerCell = groundTilemap.WorldToCell(transform.position);
+            waterPosition = groundTilemap.GetCellCenterWorld(playerCell + waterDirection);
+        }
+
+        Color nameColor = minigame != null
+            ? minigame.GetRarityColor(fish.rarity)
+            : Color.white;
+
+        catchAnimation.Play(fish, appearance, waterPosition, nameColor);
     }
 
     private void ShowBiteIndicator()

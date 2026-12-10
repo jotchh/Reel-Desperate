@@ -182,6 +182,23 @@ public class PlayerAnimation : MonoBehaviour
     }
 
     
+    public void PlayCatchCelebration()
+    {
+        scaleTween?.Kill();
+        transform.localScale = originalScale;
+
+        scaleTween = DOTween.Sequence()
+            .Append(transform.DOScale(new Vector3(
+                originalScale.x * 1.15f,
+                originalScale.y * 0.85f,
+                originalScale.z), 0.08f).SetEase(Ease.OutQuad))
+            .Append(transform.DOScale(new Vector3(
+                originalScale.x * 0.9f,
+                originalScale.y * 1.15f,
+                originalScale.z), 0.12f).SetEase(Ease.OutQuad))
+            .Append(transform.DOScale(originalScale, 0.15f).SetEase(Ease.OutBack));
+    }
+
     private void StopAnimations()
     {
         rotationTween?.Kill();

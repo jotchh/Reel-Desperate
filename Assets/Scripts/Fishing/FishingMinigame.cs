@@ -219,7 +219,7 @@ public class FishingMinigame : MonoBehaviour
         element.sizeDelta = size;
     }
 
-    private Color GetRarityColor(FishRarity rarity)
+    public Color GetRarityColor(FishRarity rarity)
     {
         switch (rarity)
         {

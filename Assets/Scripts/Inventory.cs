@@ -203,12 +203,18 @@ public class Inventory : MonoBehaviour
 
     public void AddFish(FishData fish)
     {
+        AddFish(fish, null);
+    }
+
+    public void AddFish(FishData fish, FishAppearance appearance)
+    {
         if (fish == null)
         {
             return;
         }
 
-        FishAppearance appearance = fish.GetRandomAppearance();
+        if (appearance == null)
+            appearance = fish.GetRandomAppearance();
 
         CaughtFish newFish = new CaughtFish();
 
