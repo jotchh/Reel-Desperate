@@ -8331,6 +8331,8 @@ MonoBehaviour:
   soundEveryLetters: 3
   minVoicePitch: 0.8
   maxVoicePitch: 1.1
+  wizardSprite: {fileID: 875660562}
+  talkingSprite: {fileID: 4956189011004905808, guid: 06686d4c9b5b4946ac223f1527273355, type: 3}
 --- !u!114 &875660565
 MonoBehaviour:
   m_ObjectHideFlags: 0

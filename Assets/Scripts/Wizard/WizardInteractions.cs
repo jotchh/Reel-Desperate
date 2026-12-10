@@ -69,6 +69,12 @@ public class WizardInteraction : MonoBehaviour
     [SerializeField] private float minVoicePitch = 0.8f;
     [SerializeField] private float maxVoicePitch = 1.1f;
 
+    [Header("Talking Animation")]
+    [SerializeField] private SpriteRenderer wizardSprite;
+    [SerializeField] private Sprite talkingSprite;
+
+    private Sprite idleSprite;
+
     private Coroutine typingCoroutine;
 
 
@@ -108,6 +114,16 @@ public class WizardInteraction : MonoBehaviour
         if (fishShop == null)
         {
             fishShop = GetComponent<FishShop>();
+        }
+
+        if (wizardSprite == null)
+        {
+            wizardSprite = wizardVisual.GetComponent<SpriteRenderer>();
+        }
+
+        if (wizardSprite != null)
+        {
+            idleSprite = wizardSprite.sprite;
         }
 
         originalScale = wizardVisual.localScale;
@@ -505,12 +521,26 @@ public void OpenSellPanel()
         {
             wizardAudio.pitch = 1f;
         }
+
+        SetMouthOpen(false);
     }
+
+    private void SetMouthOpen(bool open)
+    {
+        if (wizardSprite == null || idleSprite == null || talkingSprite == null)
+        {
+            return;
+        }
+
+        wizardSprite.sprite = open ? talkingSprite : idleSprite;
+    }
+
     private IEnumerator TypeDialogue(string message)
     {
         dialogueText.text = "";
 
         int letterCount = 0;
+        bool mouthOpen = false;
 
         for (int i = 0; i < message.Length; i++)
         {
@@ -523,6 +553,9 @@ public void OpenSellPanel()
 
                 if (letterCount % soundEveryLetters == 0)
                 {
+                    mouthOpen = !mouthOpen;
+                    SetMouthOpen(mouthOpen);
+
                     if (wizardAudio != null && dialogueSound != null)
                     {
                         wizardAudio.pitch = Random.Range(
@@ -537,6 +570,8 @@ public void OpenSellPanel()
 
             yield return new WaitForSecondsRealtime(letterDelay);
         }
+
+        SetMouthOpen(false);
 
         if (wizardAudio != null)
         {
