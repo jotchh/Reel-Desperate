@@ -51,6 +51,7 @@ public class PlayerFishing : MonoBehaviour
     [SerializeField] private AudioClip splashSound;
     [SerializeField] private AudioClip biteSound;
     [SerializeField] private AudioClip fishEscapedSound;
+    [SerializeField] private AudioClip catchSound;
 
     [SerializeField] private float splashDelay = 0.3f;
 
@@ -413,6 +414,7 @@ public class PlayerFishing : MonoBehaviour
             FishCaught?.Invoke(fish, appearance);
 
             PlayCatchAnimation(fish, appearance);
+            PlayFishingSound(catchSound);   
 
             // Then consume bait.
             RunManager.Instance.UseBait();
