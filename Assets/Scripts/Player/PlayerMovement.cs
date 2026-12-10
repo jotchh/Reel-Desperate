@@ -132,13 +132,10 @@ public class PlayerMovement : MonoBehaviour
 
     private void UpdateFootsteps()
     {
-        if (moveDirection.sqrMagnitude <= 0.01f)
-        {
-            stepTimer = 0f;
-            return;
-        }
-
         stepTimer -= Time.fixedDeltaTime;
+
+        if (moveDirection.sqrMagnitude <= 0.01f)
+            return;
 
         if (stepTimer <= 0f)
         {
