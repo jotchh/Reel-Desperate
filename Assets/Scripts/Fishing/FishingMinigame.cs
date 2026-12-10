@@ -140,19 +140,41 @@ public class FishingMinigame : MonoBehaviour
 
     private void MoveFish()
     {
+        bool targetPastEdge = fishTarget < 0f || fishTarget > 1f;
+
         retargetTimer -= Time.deltaTime;
 
-        if (retargetTimer <= 0f)
+        if (retargetTimer <= 0f && (!targetPastEdge || IsAtEdge(fishPosition)))
         {
-            float distance = Mathf.Lerp(dartDistance.x, dartDistance.y, fish.erraticness);
+            if (fishTarget < 0f)
+            {
+                fishTarget = -fishTarget;
+            }
+            else if (fishTarget > 1f)
+            {
+                fishTarget = 2f - fishTarget;
+            }
+            else
+            {
+                float distance = Mathf.Lerp(dartDistance.x, dartDistance.y, fish.erraticness);
+                fishTarget = fishPosition + Random.Range(-distance, distance);
+            }
 
-            fishTarget = Mathf.Clamp01(fishPosition + Random.Range(-distance, distance));
             retargetTimer = Mathf.Lerp(retargetInterval.x, retargetInterval.y, fish.erraticness);
         }
 
         float speed = fish.fishSpeed * stats.fishSpeedMultiplier * fishSpeedScale;
+        float previousPosition = fishPosition;
 
-        fishPosition = Mathf.MoveTowards(fishPosition, fishTarget, speed * Time.deltaTime);
+        fishPosition = Mathf.MoveTowards(fishPosition, Mathf.Clamp01(fishTarget), speed * Time.deltaTime);
+
+        if (IsAtEdge(fishPosition) && !IsAtEdge(previousPosition))
+            retargetTimer = 0.3f;
+    }
+
+    private static bool IsAtEdge(float position)
+    {
+        return position <= 0f || position >= 1f;
     }
 
     private void UpdateProgress()
