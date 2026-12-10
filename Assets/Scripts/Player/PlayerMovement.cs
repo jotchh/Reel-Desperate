@@ -12,6 +12,14 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private Sprite frontSprite;
     [SerializeField] private Sprite backSprite;
 
+    [Header("Footsteps")]
+    [SerializeField] private AudioSource footstepAudio;
+    [SerializeField] private AudioClip footstepClip;
+    [SerializeField] private float stepInterval = 0.4f;
+    [SerializeField, Range(0f, 1f)] private float footstepVolume = 0.6f;
+
+    private float stepTimer;
+
     private Rigidbody2D rigidBody;
     private SpriteRenderer spriteRenderer;
     private PlayerManager playerManager;
@@ -68,6 +76,7 @@ public class PlayerMovement : MonoBehaviour
 
         Move();
         UpdateSprite();
+        UpdateFootsteps();
 
         if (playerAnimation != null)
         {
@@ -119,6 +128,28 @@ public class PlayerMovement : MonoBehaviour
         {
             playerAnimation.HandleMovement(Vector2.zero);
         }
+    }
+
+    private void UpdateFootsteps()
+    {
+        if (moveDirection.sqrMagnitude <= 0.01f)
+        {
+            stepTimer = 0f;
+            return;
+        }
+
+        stepTimer -= Time.fixedDeltaTime;
+
+        if (stepTimer <= 0f)
+        {
+            PlayFootstep();
+            stepTimer = stepInterval;
+        }
+    }
+
+    private void PlayFootstep()
+    {
+        footstepAudio.PlayOneShot(footstepClip, footstepVolume);
     }
 
     private void OnDestroy()
