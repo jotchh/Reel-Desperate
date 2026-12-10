@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 23ea7580258e4ca44a87f15461169c5b
+guid: 14892182166fb684789c89b923a80543
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -4316581641809501691
-    second: f_key_0
+      213: 59313692360636078
+    second: InventorySellPanels 1_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: f_key_0
+      name: InventorySellPanels 1_0
       rect:
         serializedVersion: 2
-        x: 19
-        y: 19
-        width: 219
-        height: 219
+        x: 12
+        y: 14
+        width: 231
+        height: 92
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 502e8f3fddb6814c0800000000000000
-      internalID: -4316581641809501691
+      spriteID: ea6f87b2d79b2d000800000000000000
+      internalID: 59313692360636078
       vertices: []
       indices: 
       edges: []
@@ -150,7 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      f_key_0: -4316581641809501691
+      InventorySellPanels 1_0: 59313692360636078
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

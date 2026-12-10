@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: fdffb8c31f8f9e945b8d1847377ca593
+guid: 58a1cc87d2c62c34db5f1dbff7855828
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 7946365620166837317
-    second: rod_0
+      213: -4783139056747140145
+    second: baited_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -98,30 +98,17 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 4
-    buildTarget: WebGL
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: rod_0
+      name: baited_0
       rect:
         serializedVersion: 2
-        x: 124
-        y: 22
-        width: 15
-        height: 215
+        x: 16
+        y: 4
+        width: 221
+        height: 238
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 544cb6d0e69274e60800000000000000
-      internalID: 7946365620166837317
+      spriteID: fcb2a4bbe50ee9db0800000000000000
+      internalID: -4783139056747140145
       vertices: []
       indices: 
       edges: []
@@ -150,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      rod_0: 7946365620166837317
+      baited_0: -4783139056747140145
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
